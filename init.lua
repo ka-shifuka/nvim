@@ -18,6 +18,7 @@ Plug("nat-418/boole.nvim")
 Plug("matze/vim-move")
 Plug("mbbill/undotree")
 Plug("atiladefreitas/dooing")
+Plug("tpope/vim-fugitive")
 
 Plug("tribela/vim-transparent")
 Plug("rose-pine/neovim", { as = "rose-pine" })
