@@ -17,6 +17,7 @@ map("v", "p", "P")
 -- map("n", "<leader>o", ":lua require(\"harpoon.ui\").select_menu_item()<cr>")
 -- map("n", "<leader>n", ":lua require(\"harpoon.ui\").nav_next()<cr>")
 -- map("n", "<leader>b", ":lua require(\"harpoon.ui\").nav_prev()<cr>")
+
 local harpoon = require("harpoon")
 
 harpoon:extend({
@@ -38,11 +39,12 @@ harpoon:extend(extensions.builtins.navigate_with_number());
 harpoon:extend(extensions.builtins.highlight_current_file())
 
 map("n", "<leader>m", function() harpoon:list():add() end)
-map("n", "<leader>h", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end)
+map("n", "<leader>h", function() harpoon.ui:toggle_quick_menu(harpoon:list(),{
+    ui_width_ratio = 0.7,
+}) end,{})
 map("n", "<leader>o", function() harpoon.ui:select_menu_item() end)
 map("n", "<leader>n", function() harpoon:list():prev() end)
 map("n", "<leader>b", function() harpoon:list():next() end)
-
 map("n", "<leader>u", function()
     vim.cmd.UndotreeToggle()
     vim.cmd.UndotreeFocus()
