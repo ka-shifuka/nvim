@@ -12,11 +12,36 @@ map("n", "<leader>j", ":Telescope find_files<cr>")
 map("v", "p", "P")
 
 -- Harpoon
-map("n", "<leader>m", ":lua require(\"harpoon.mark\").add_file()<cr>")
-map("n", "<leader>h", ":lua require(\"harpoon.ui\").toggle_quick_menu()<cr>")
-map("n", "<leader>o", ":lua require(\"harpoon.ui\").select_menu_item()<cr>")
-map("n", "<leader>n", ":lua require(\"harpoon.ui\").nav_next()<cr>")
-map("n", "<leader>b", ":lua require(\"harpoon.ui\").nav_prev()<cr>")
+-- map("n", "<leader>m", ":lua require(\"harpoon.mark\").add_file()<cr>")
+-- map("n", "<leader>h", ":lua require(\"harpoon.ui\").toggle_quick_menu()<cr>")
+-- map("n", "<leader>o", ":lua require(\"harpoon.ui\").select_menu_item()<cr>")
+-- map("n", "<leader>n", ":lua require(\"harpoon.ui\").nav_next()<cr>")
+-- map("n", "<leader>b", ":lua require(\"harpoon.ui\").nav_prev()<cr>")
+local harpoon = require("harpoon")
+
+harpoon:extend({
+    UI_CREATE = function(cx)
+        local list = harpoon:list()
+        local current_file = vim.api.nvim_buf_get_name(0)
+
+        for i, item in ipairs(list.items) do
+            if item.value == current_file then
+                vim.api.nvim_win_set_cursor(cx.win_id, { i, 0 })
+                break
+            end
+        end
+    end,
+})
+
+local extensions = require("harpoon.extensions");
+harpoon:extend(extensions.builtins.navigate_with_number());
+harpoon:extend(extensions.builtins.highlight_current_file())
+
+map("n", "<leader>m", function() harpoon:list():add() end)
+map("n", "<leader>h", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end)
+map("n", "<leader>o", function() harpoon.ui:select_menu_item() end)
+map("n", "<leader>n", function() harpoon:list():prev() end)
+map("n", "<leader>b", function() harpoon:list():next() end)
 
 map("n", "<leader>u", function()
     vim.cmd.UndotreeToggle()
@@ -68,7 +93,7 @@ vim.api.nvim_create_user_command("NoWrap", function(_)
 end, { nargs = 0 })
 
 vim.api.nvim_create_user_command("SOFF", function(_)
-    vim.cmd(":set scrolloff=15")
+    vim.cmd(":set scrolloff=" .. SCROLL_OFF)
 end, { nargs = 0 })
 
 

@@ -12,7 +12,7 @@ opt.lazyredraw = true
 opt.updatetime = 300
 opt.tabstop = 4
 opt.shiftwidth = 4
-opt.scrolloff = 15
+opt.scrolloff = SCROLL_OFF
 opt.sidescrolloff = 15
 opt.guicursor = "n-v-i-c:block"
 
