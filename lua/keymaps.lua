@@ -39,9 +39,11 @@ harpoon:extend(extensions.builtins.navigate_with_number());
 harpoon:extend(extensions.builtins.highlight_current_file())
 
 map("n", "<leader>m", function() harpoon:list():add() end)
-map("n", "<leader>h", function() harpoon.ui:toggle_quick_menu(harpoon:list(),{
-    ui_width_ratio = 0.7,
-}) end,{})
+map("n", "<leader>h", function()
+    harpoon.ui:toggle_quick_menu(harpoon:list(), {
+        ui_width_ratio = 0.7,
+    })
+end, {})
 map("n", "<leader>o", function() harpoon.ui:select_menu_item() end)
 map("n", "<leader>n", function() harpoon:list():prev() end)
 map("n", "<leader>b", function() harpoon:list():next() end)
@@ -98,7 +100,6 @@ vim.api.nvim_create_user_command("SOFF", function(_)
     vim.cmd(":set scrolloff=" .. SCROLL_OFF)
 end, { nargs = 0 })
 
-
 map("n", "<leader>kk", function()
     vim.cmd(":r!printf \"--- \"")
     vim.api.nvim_input("$")
@@ -116,3 +117,29 @@ map("n", "<leader>kt", function()
     vim.cmd(":r!echo -e \"m.update = function(self,dt) end\"")
     vim.cmd(":r!echo -e \"m.draw = function(self) end\"")
 end)
+
+local function git_alias(name, git_cmd)
+  vim.api.nvim_create_user_command(name, function(opts)
+    local bang = opts.bang and "!" or ""
+    vim.cmd("Git " .. git_cmd .. bang .. " " .. opts.args)
+  end, {
+    nargs = "*",
+    bang = true,
+    desc = "Alias for :Git " .. git_cmd,
+    complete = function(arg_lead, cmd_line, cursor_pos)
+      local args_part = cmd_line:sub(#name + 2) -- +2 buat spasi
+      local fake_cmd_line = "Git " .. git_cmd .. " " .. args_part
+
+      local ok, result = pcall(vim.fn["fugitive#Complete"], arg_lead, fake_cmd_line, #fake_cmd_line + 1)
+      if ok then
+        return result
+      end
+      return {}
+    end,
+  })
+end
+
+git_alias("Push", "push")
+git_alias("Pull", "pull")
+git_alias("Checkout", "checkout")
+git_alias("Add", "add")
